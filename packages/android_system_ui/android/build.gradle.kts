@@ -1,4 +1,4 @@
-group = "com.example.android_system_ui"
+group = "dev.android_system_ui"
 version = "1.0-SNAPSHOT"
 
 buildscript {
@@ -26,7 +26,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.android_system_ui"
+    namespace = "dev.android_system_ui"
 
     compileSdk = 36
 

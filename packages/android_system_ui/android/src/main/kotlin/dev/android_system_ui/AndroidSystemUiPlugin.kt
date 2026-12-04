@@ -1,4 +1,4 @@
-package com.example.android_system_ui
+package dev.android_system_ui
 
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
