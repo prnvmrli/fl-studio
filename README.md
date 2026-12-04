@@ -22,7 +22,7 @@ fl_studio/
 │
 ├── packages/                      # Publishable open-source Flutter packages
 │   ├── android_system_chrome/     # Native Android system navigation & status bar customization
-│   └── flutter_notification_icons/# Notification icon handling utilities
+│   └── anig/                      # Android notification icon generator
 │
 └── vendor/                        # Core tools & backend engine libraries
     └── fclean/                    # Cross-platform Dart CLI & cleanup service engine
@@ -43,7 +43,7 @@ fl_studio/
 | Package | Description | Version |
 |---|---|---|
 | [**android_system_chrome**](packages/android_system_chrome/) | Flutter plugin for managing Android system bar styling, colors, and translucent edge-to-edge UI. | `0.0.1` |
-| [**flutter_notification_icons**](packages/flutter_notification_icons/) | Utilities for handling and customizing Flutter Android notification icons. | `0.0.1` |
+| [**anig**](packages/anig/) | Generates white Android notification small-icon PNGs for every density from one transparent PNG. | `0.0.1` |
 
 ### Engine & Vendor (`vendor/`)
 

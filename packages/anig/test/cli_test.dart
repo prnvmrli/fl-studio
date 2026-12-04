@@ -1,0 +1,53 @@
+import 'dart:io';
+
+import 'package:anig/src/cli.dart';
+import 'package:image/image.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late Directory project;
+
+  setUp(() {
+    project = Directory.systemTemp.createTempSync('anig_cli');
+    Directory(
+      '${project.path}/android/app/src/main/res',
+    ).createSync(recursive: true);
+    Directory('${project.path}/assets').createSync();
+    final logo = fillRect(
+      Image(width: 100, height: 100, numChannels: 4),
+      x1: 5,
+      y1: 5,
+      x2: 94,
+      y2: 94,
+      color: ColorRgba8(200, 30, 30, 255),
+    );
+    File('${project.path}/assets/logo.png').writeAsBytesSync(encodePng(logo));
+    File(
+      '${project.path}/pubspec.yaml',
+    ).writeAsStringSync('name: demo\nanig:\n  image_path: assets/logo.png\n');
+  });
+  tearDown(() => project.deleteSync(recursive: true));
+
+  group('cli', () {
+    test('runCli returns 0 on success', () {
+      final exitCode = runCli([], projectDir: project);
+      expect(exitCode, equals(0));
+      expect(
+        File(
+          '${project.path}/android/app/src/main/res/drawable-mdpi/ic_notification.png',
+        ).existsSync(),
+        isTrue,
+      );
+    });
+
+    test('returns 78 when pubspec.yaml has no anig: block', () {
+      File('${project.path}/pubspec.yaml').writeAsStringSync('name: demo\n');
+      expect(runCli([], projectDir: project), 78);
+    });
+
+    test('returns 65 when the image is not a PNG', () {
+      File('${project.path}/assets/logo.png').writeAsStringSync('not a png');
+      expect(runCli([], projectDir: project), 65);
+    });
+  });
+}
