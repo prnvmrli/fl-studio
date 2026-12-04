@@ -29,13 +29,13 @@ fvm dart run melos publish --no-private --no-dry-run
 Validate one package:
 
 ```sh
-fvm dart run melos publish --scope=android_system_chrome
+fvm dart run melos publish --scope=android_system_ui
 ```
 
 Publish one package:
 
 ```sh
-fvm dart run melos publish --scope=android_system_chrome --no-dry-run
+fvm dart run melos publish --scope=android_system_ui --no-dry-run
 ```
 
 `melos publish` is a dry run by default. Add `--no-dry-run` only when you are ready to publish.
