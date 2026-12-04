@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-04
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`anig` - `v0.1.0`](#anig---v010)
+
+---
+
+#### `anig` - `v0.1.0`
+
+ - **FEAT**(anig): generate Android notification icons and R8 keep file from pubspec config. ([9866a768](https://github.com/prnvmrli/fl-studio/commit/9866a768abe80e51d73119288cdef3dd6276ee9b))
+
+
 ## 2026-09-27
 
 ### Changes
