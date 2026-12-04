@@ -38,10 +38,17 @@ dart run anig
 Each output file is printed with its status:
 
 ```text
-written drawable-mdpi/ic_notification.png
-...
-written raw/keep_anig.xml
+assets/notification.png → android/app/src/main/res
+
+  written    drawable-mdpi/ic_notification.png     24×24
+  ...
+  written    drawable-xxxhdpi/ic_notification.png  96×96
+  written    raw/keep_anig.xml
+
+✓ 6 files: 6 written
 ```
+
+Run `dart run anig --help` for the config keys and exit codes.
 
 The status is `written` (new), `updated` (contents changed) or `unchanged`
 (identical bytes, not rewritten). anig only writes its own files. Other files
