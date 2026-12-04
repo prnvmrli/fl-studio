@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:fclean/fclean.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/scan_provider.dart';
@@ -33,128 +33,168 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final settings = context.watch<SettingsProvider>();
     final theme = Theme.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: ListView(
-        children: [
-          // Header
-          Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 700;
+        final stackCards = constraints.maxWidth < 640;
+
+        return Padding(
+          padding: EdgeInsets.all(isNarrow ? 16 : 32),
+          child: ListView(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              // Header
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Welcome to FCleaner',
+                    style: theme.textTheme.headlineLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Reclaim disk space by cleaning Flutter build artifacts, caches, and system clutter.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 32),
+
+              // Quick action cards
+              if (stackCards)
+                Column(
                   children: [
-                    Text(
-                      'Welcome to FCleaner',
-                      style: theme.textTheme.headlineLarge,
+                    _QuickActionCard(
+                      icon: Icons.cleaning_services_rounded,
+                      title: 'Scan & Clean',
+                      subtitle: 'Discover & reclaim space',
+                      gradient: const [
+                        AppTheme.accentTeal,
+                        AppTheme.accentCyan,
+                      ],
+                      onTap: () => widget.onNavigate(1),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Reclaim disk space by cleaning Flutter build artifacts, caches, and system clutter.',
-                      style: theme.textTheme.bodyMedium,
+                    const SizedBox(height: 12),
+                    _QuickActionCard(
+                      icon: Icons.pie_chart_rounded,
+                      title: 'Analytics',
+                      subtitle: 'Visualize disk usage',
+                      gradient: const [Color(0xFF7C4DFF), Color(0xFF448AFF)],
+                      onTap: () => widget.onNavigate(2),
+                    ),
+                    const SizedBox(height: 12),
+                    _QuickActionCard(
+                      icon: Icons.medical_services_rounded,
+                      title: 'Doctor',
+                      subtitle: 'Check tool health',
+                      gradient: const [Color(0xFFFF6D00), Color(0xFFFFAB00)],
+                      onTap: () => widget.onNavigate(3),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickActionCard(
+                        icon: Icons.cleaning_services_rounded,
+                        title: 'Scan & Clean',
+                        subtitle: 'Discover & reclaim space',
+                        gradient: const [
+                          AppTheme.accentTeal,
+                          AppTheme.accentCyan,
+                        ],
+                        onTap: () => widget.onNavigate(1),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _QuickActionCard(
+                        icon: Icons.pie_chart_rounded,
+                        title: 'Analytics',
+                        subtitle: 'Visualize disk usage',
+                        gradient: const [Color(0xFF7C4DFF), Color(0xFF448AFF)],
+                        onTap: () => widget.onNavigate(2),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _QuickActionCard(
+                        icon: Icons.medical_services_rounded,
+                        title: 'Doctor',
+                        subtitle: 'Check tool health',
+                        gradient: const [Color(0xFFFF6D00), Color(0xFFFFAB00)],
+                        onTap: () => widget.onNavigate(3),
+                      ),
                     ),
                   ],
                 ),
-              ),
+              const SizedBox(height: 32),
+
+              // Cache summary
+              Text('System Caches', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 16),
+              if (scan.cacheEntries.isEmpty)
+                GlassContainer(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        color: AppTheme.textTertiary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Loading cache info...',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: scan.cacheEntries.map((entry) {
+                    return _CacheSummaryCard(entry: entry);
+                  }).toList(),
+                ),
+
+              const SizedBox(height: 32),
+
+              // Cleanup history
+              Text('Recent Cleanups', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 16),
+              if (settings.history.isEmpty)
+                GlassContainer(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.history_rounded,
+                        color: AppTheme.textTertiary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'No cleanup history yet. Run your first clean!',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ...settings.history.take(10).map((record) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _HistoryTile(record: record),
+                  );
+                }),
+              const SizedBox(height: 32),
             ],
           ),
-          const SizedBox(height: 32),
-
-          // Quick action cards
-          Row(
-            children: [
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.cleaning_services_rounded,
-                  title: 'Scan & Clean',
-                  subtitle: 'Discover & reclaim space',
-                  gradient: const [AppTheme.accentTeal, AppTheme.accentCyan],
-                  onTap: () => widget.onNavigate(1),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.pie_chart_rounded,
-                  title: 'Analytics',
-                  subtitle: 'Visualize disk usage',
-                  gradient: const [Color(0xFF7C4DFF), Color(0xFF448AFF)],
-                  onTap: () => widget.onNavigate(2),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.medical_services_rounded,
-                  title: 'Doctor',
-                  subtitle: 'Check tool health',
-                  gradient: const [Color(0xFFFF6D00), Color(0xFFFFAB00)],
-                  onTap: () => widget.onNavigate(3),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-
-          // Cache summary
-          Text('System Caches', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 16),
-          if (scan.cacheEntries.isEmpty)
-            GlassContainer(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    color: AppTheme.textTertiary,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Loading cache info...',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            )
-          else
-            Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: scan.cacheEntries.map((entry) {
-                return _CacheSummaryCard(entry: entry);
-              }).toList(),
-            ),
-
-          const SizedBox(height: 32),
-
-          // Cleanup history
-          Text('Recent Cleanups', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 16),
-          if (settings.history.isEmpty)
-            GlassContainer(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.history_rounded,
-                    color: AppTheme.textTertiary,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'No cleanup history yet. Run your first clean!',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            )
-          else
-            ...settings.history.take(10).map((record) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _HistoryTile(record: record),
-              );
-            }),
-          const SizedBox(height: 32),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -194,7 +234,7 @@ class _QuickActionCardState extends State<_QuickActionCard> {
           transform: _hovered
               ? (Matrix4.identity()..setTranslationRaw(0.0, -2.0, 0.0))
               : Matrix4.identity(),
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: widget.gradient
@@ -230,6 +270,7 @@ class _QuickActionCardState extends State<_QuickActionCard> {
                   fontWeight: FontWeight.w700,
                   color: AppTheme.textPrimary,
                 ),
+                softWrap: true,
               ),
               const SizedBox(height: 4),
               Text(
@@ -238,6 +279,7 @@ class _QuickActionCardState extends State<_QuickActionCard> {
                   fontSize: 13,
                   color: AppTheme.textSecondary,
                 ),
+                softWrap: true,
               ),
             ],
           ),
@@ -255,34 +297,44 @@ class _CacheSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = entry.path.split(Platform.pathSeparator).last;
-    return GlassContainer(
-      padding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: 200,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(_iconForCache(name), color: AppTheme.accentTeal, size: 28),
-            const SizedBox(height: 12),
-            Text(
-              name,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+    return Tooltip(
+      message: '${entry.path} (${formatBytes(entry.bytes)})',
+      waitDuration: const Duration(milliseconds: 300),
+      child: GlassContainer(
+        padding: const EdgeInsets.all(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 160, maxWidth: 220),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(_iconForCache(name), color: AppTheme.accentTeal, size: 28),
+              const SizedBox(height: 12),
+              Text(
+                name,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textPrimary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                softWrap: true,
               ),
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              formatBytes(entry.bytes),
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.accentTeal,
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  formatBytes(entry.bytes),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.accentTeal,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -335,26 +387,35 @@ class _HistoryTile extends StatelessWidget {
                 Text(
                   '${record.targetsDeleted} cleaned · ${record.targetsSkipped} skipped',
                   style: theme.textTheme.bodySmall,
+                  softWrap: true,
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                formatBytes(record.bytesReclaimed),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.accentTeal,
+          const SizedBox(width: 12),
+          Flexible(
+            flex: 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    formatBytes(record.bytesReclaimed),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.accentTeal,
+                    ),
+                  ),
                 ),
-              ),
-              Text(
-                _formatDate(record.timestamp),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+                Text(
+                  _formatDate(record.timestamp),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
         ],
       ),

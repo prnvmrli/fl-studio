@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/doctor_provider.dart';
@@ -26,84 +26,106 @@ class _DoctorScreenState extends State<DoctorScreen> {
     final doc = context.watch<DoctorProvider>();
     final theme = Theme.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Doctor', style: theme.textTheme.headlineLarge),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Check which development tools are available on your system.',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-              OutlinedButton.icon(
-                onPressed: doc.loading ? null : doc.run,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Refresh'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 700;
 
-          if (doc.loading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(48),
-                child: CircularProgressIndicator(color: AppTheme.accentTeal),
-              ),
-            )
-          else if (doc.checks.isNotEmpty) ...[
-            // Summary bar
-            GlassContainer(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: Row(
+        return Padding(
+          padding: EdgeInsets.all(isNarrow ? 16 : 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Icon(
-                    doc.availableCount == doc.totalCount
-                        ? Icons.check_circle_rounded
-                        : Icons.warning_amber_rounded,
-                    color: doc.availableCount == doc.totalCount
-                        ? AppTheme.successGreen
-                        : AppTheme.systemOrange,
-                    size: 24,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth < 600
+                          ? double.infinity
+                          : constraints.maxWidth - 200,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Doctor', style: theme.textTheme.headlineLarge),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Check which development tools are available on your system.',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  Text(
-                    '${doc.availableCount} / ${doc.totalCount} tools available',
-                    style: theme.textTheme.titleMedium,
+                  OutlinedButton.icon(
+                    onPressed: doc.loading ? null : doc.run,
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Refresh'),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            Expanded(
-              child: ListView.separated(
-                itemCount: doc.checks.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final check = doc.checks[index];
-                  return _DoctorCheckTile(
-                    name: check.name,
-                    available: check.available,
-                    message: check.message,
-                  );
-                },
-              ),
-            ),
-          ],
-        ],
-      ),
+              if (doc.loading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(48),
+                    child: CircularProgressIndicator(
+                      color: AppTheme.accentTeal,
+                    ),
+                  ),
+                )
+              else if (doc.checks.isNotEmpty) ...[
+                // Summary bar
+                GlassContainer(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        doc.availableCount == doc.totalCount
+                            ? Icons.check_circle_rounded
+                            : Icons.warning_amber_rounded,
+                        color: doc.availableCount == doc.totalCount
+                            ? AppTheme.successGreen
+                            : AppTheme.systemOrange,
+                        size: 24,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${doc.availableCount} / ${doc.totalCount} tools available',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: doc.checks.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final check = doc.checks[index];
+                      return _DoctorCheckTile(
+                        name: check.name,
+                        available: check.available,
+                        message: check.message,
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -129,6 +151,7 @@ class _DoctorCheckTile extends StatelessWidget {
         border: Border.all(color: AppTheme.borderDark),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 36,
@@ -157,7 +180,7 @@ class _DoctorCheckTile extends StatelessWidget {
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   message,
                   style: TextStyle(
@@ -165,12 +188,14 @@ class _DoctorCheckTile extends StatelessWidget {
                     color: available
                         ? AppTheme.textSecondary
                         : AppTheme.dangerRed.withValues(alpha: 0.8),
+                    height: 1.4,
                   ),
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(

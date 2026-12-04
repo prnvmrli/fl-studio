@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/analytics_screen.dart';
 import 'screens/clean_screen.dart';
@@ -22,9 +22,7 @@ class _FCleanerAppState extends State<FCleanerApp> {
   @override
   void initState() {
     super.initState();
-    WidgetSyncService.instance.initialize(
-      navigationHandler: _onNavigate,
-    );
+    WidgetSyncService.instance.initialize(navigationHandler: _onNavigate);
   }
 
   void _onNavigate(int index) {
@@ -33,24 +31,30 @@ class _FCleanerAppState extends State<FCleanerApp> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
-      body: Row(
-        children: [
-          SidebarNav(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _onNavigate,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 800;
+        return Scaffold(
+          backgroundColor: AppTheme.surfaceDark,
+          body: Row(
+            children: [
+              SidebarNav(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: _onNavigate,
+                isCompact: isCompact,
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: _buildScreen(),
+                ),
+              ),
+            ],
           ),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              switchInCurve: Curves.easeOut,
-              switchOutCurve: Curves.easeIn,
-              child: _buildScreen(),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

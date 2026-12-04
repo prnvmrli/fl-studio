@@ -34,7 +34,9 @@ class WidgetSyncService {
     if (uri == null) return;
 
     // Handles fcleaner://scan, fcleaner://doctor, fcleaner://dashboard, etc.
-    final target = uri.host.isNotEmpty ? uri.host : uri.path.replaceAll('/', '');
+    final target = uri.host.isNotEmpty
+        ? uri.host
+        : uri.path.replaceAll('/', '');
     switch (target) {
       case 'scan':
       case 'clean':
@@ -137,7 +139,9 @@ class WidgetSyncService {
 
   Future<void> _dispatchUpdate(Map<String, dynamic> payload) async {
     try {
-      await _channel.invokeMethod('updateWidgetData', {'json': jsonEncode(payload)});
+      await _channel.invokeMethod('updateWidgetData', {
+        'json': jsonEncode(payload),
+      });
     } catch (_) {
       // Ignored if channel is unavailable
     }
@@ -146,11 +150,31 @@ class WidgetSyncService {
   (String, String, String) _metadataForPath(String path) {
     final lower = path.toLowerCase();
     return switch (true) {
-      _ when lower.contains('deriveddata') => ('DerivedData', 'hammer.fill', '00E5FF'),
-      _ when lower.contains('.pub-cache') => ('Pub Cache', 'archivebox.fill', '00BFA5'),
-      _ when lower.contains('gradle') => ('Gradle Cache', 'shippingbox.fill', '7C4DFF'),
-      _ when lower.contains('cocoapods') => ('CocoaPods', 'cube.box.fill', 'FFAB00'),
-      _ when lower.contains('android') => ('Android Cache', 'gearshape.2.fill', '00E676'),
+      _ when lower.contains('deriveddata') => (
+        'DerivedData',
+        'hammer.fill',
+        '00E5FF',
+      ),
+      _ when lower.contains('.pub-cache') => (
+        'Pub Cache',
+        'archivebox.fill',
+        '00BFA5',
+      ),
+      _ when lower.contains('gradle') => (
+        'Gradle Cache',
+        'shippingbox.fill',
+        '7C4DFF',
+      ),
+      _ when lower.contains('cocoapods') => (
+        'CocoaPods',
+        'cube.box.fill',
+        'FFAB00',
+      ),
+      _ when lower.contains('android') => (
+        'Android Cache',
+        'gearshape.2.fill',
+        '00E676',
+      ),
       _ => ('Cache', 'folder.fill', '00BFA5'),
     };
   }
@@ -160,7 +184,11 @@ class WidgetSyncService {
       ScanEntryKind.folder => ('Build Folders', 'shippingbox.fill', '00E5FF'),
       ScanEntryKind.cache => ('Developer Caches', 'archivebox.fill', '00BFA5'),
       ScanEntryKind.archive => ('App Archives', 'gift.fill', 'FFAB00'),
-      ScanEntryKind.flutterProject => ('Flutter Projects', 'hammer.fill', '7C4DFF'),
+      ScanEntryKind.flutterProject => (
+        'Flutter Projects',
+        'hammer.fill',
+        '7C4DFF',
+      ),
     };
   }
 }

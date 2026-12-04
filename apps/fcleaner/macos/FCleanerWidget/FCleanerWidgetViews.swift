@@ -83,6 +83,7 @@ struct SmallWidgetView: View {
                 Text("FCleaner")
                     .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
+                    .lineLimit(1)
 
                 Spacer()
 
@@ -96,7 +97,7 @@ struct SmallWidgetView: View {
             // Metric
             VStack(alignment: .leading, spacing: 2) {
                 Text(data.formattedTotal)
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [.white, FCleanerColors.cyan],
@@ -110,6 +111,7 @@ struct SmallWidgetView: View {
                 Text(data.totalBytes > 0 ? "Reclaimable" : "Clean")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(FCleanerColors.textSecondary)
+                    .lineLimit(1)
             }
 
             Spacer(minLength: 2)
@@ -120,19 +122,24 @@ struct SmallWidgetView: View {
                     Image(systemName: topCache.iconName)
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundColor(topCache.color)
+                        .frame(width: 12)
 
                     Text(topCache.name)
                         .font(.system(size: 10, weight: .medium))
                         .foregroundColor(.white)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
 
-                    Spacer()
+                    Spacer(minLength: 4)
 
                     Text(topCache.formattedSize)
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .monospacedDigit()
                         .foregroundColor(FCleanerColors.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 7)
                 .padding(.vertical, 5)
                 .background(FCleanerColors.cardBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -157,7 +164,7 @@ struct MediumWidgetView: View {
     let data: FCleanerWidgetData
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             // Left Hero Column
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
@@ -178,13 +185,14 @@ struct MediumWidgetView: View {
                     Text("FCleaner")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
+                        .lineLimit(1)
                 }
 
                 Spacer()
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(data.formattedTotal)
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
+                        .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(
                             LinearGradient(
                                 colors: [.white, FCleanerColors.cyan],
@@ -193,12 +201,13 @@ struct MediumWidgetView: View {
                             )
                         )
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.7)
 
                     Text(data.statusMessage)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundColor(FCleanerColors.textSecondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
 
                 Spacer()
@@ -206,13 +215,14 @@ struct MediumWidgetView: View {
                 Link(destination: URL(string: "fcleaner://scan")!) {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 9, weight: .bold))
+                        Text("Clean")
                             .font(.system(size: 10, weight: .bold))
-                        Text("Clean Caches")
-                            .font(.system(size: 11, weight: .bold))
+                            .lineLimit(1)
                     }
                     .foregroundColor(.black)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 4)
                     .background(
                         LinearGradient(
                             colors: [FCleanerColors.teal, FCleanerColors.cyan],
@@ -223,13 +233,13 @@ struct MediumWidgetView: View {
                     .clipShape(Capsule())
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(width: 110, alignment: .leading)
 
             Divider()
                 .background(FCleanerColors.border)
 
             // Right Items List
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack {
                     Text("ACTIVE CACHES")
                         .font(.system(size: 9, weight: .bold, design: .rounded))
@@ -254,9 +264,9 @@ struct MediumWidgetView: View {
                     Spacer()
                 } else {
                     ForEach(data.caches.prefix(4)) { cache in
-                        HStack(spacing: 7) {
+                        HStack(spacing: 6) {
                             Image(systemName: cache.iconName)
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.system(size: 10, weight: .semibold))
                                 .foregroundColor(cache.color)
                                 .frame(width: 14)
 
@@ -264,14 +274,18 @@ struct MediumWidgetView: View {
                                 .font(.system(size: 11, weight: .medium))
                                 .foregroundColor(.white)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
 
-                            Spacer()
+                            Spacer(minLength: 4)
 
                             Text(cache.formattedSize)
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .monospacedDigit()
                                 .foregroundColor(.white.opacity(0.85))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
-                        .padding(.vertical, 2)
+                        .padding(.vertical, 1)
                     }
                 }
             }
@@ -307,12 +321,16 @@ struct LargeWidgetView: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("FCleaner System Monitor")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
 
                     Text("Flutter & Developer Cache Doctor")
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: 9, weight: .medium))
                         .foregroundColor(FCleanerColors.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
 
                 Spacer()
@@ -320,13 +338,14 @@ struct LargeWidgetView: View {
                 HStack(spacing: 4) {
                     Circle()
                         .fill(data.totalBytes > 0 ? FCleanerColors.amber : FCleanerColors.green)
-                        .frame(width: 7, height: 7)
+                        .frame(width: 6, height: 6)
 
-                    Text(data.totalBytes > 0 ? "Attention Needed" : "Optimal")
-                        .font(.system(size: 10, weight: .bold))
+                    Text(data.totalBytes > 0 ? "Needs Clean" : "Optimal")
+                        .font(.system(size: 9, weight: .bold))
                         .foregroundColor(data.totalBytes > 0 ? FCleanerColors.amber : FCleanerColors.green)
+                        .lineLimit(1)
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 7)
                 .padding(.vertical, 4)
                 .background(FCleanerColors.cardBackground)
                 .clipShape(Capsule())
@@ -343,7 +362,7 @@ struct LargeWidgetView: View {
                         .foregroundColor(FCleanerColors.cyan)
 
                     Text(data.formattedTotal)
-                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                        .font(.system(size: 30, weight: .heavy, design: .rounded))
                         .foregroundStyle(
                             LinearGradient(
                                 colors: [.white, FCleanerColors.cyan],
@@ -351,6 +370,8 @@ struct LargeWidgetView: View {
                                 endPoint: .trailing
                             )
                         )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 Spacer()
@@ -359,10 +380,12 @@ struct LargeWidgetView: View {
                     Text("\(data.caches.count) Cache Targets")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(.white)
+                        .lineLimit(1)
 
                     Text("Updated just now")
-                        .font(.system(size: 10))
+                        .font(.system(size: 9))
                         .foregroundColor(FCleanerColors.textSecondary)
+                        .lineLimit(1)
                 }
             }
             .padding(12)
@@ -392,26 +415,31 @@ struct LargeWidgetView: View {
             // Cache Items List
             VStack(spacing: 6) {
                 ForEach(data.caches.prefix(5)) { cache in
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 6)
                                 .fill(cache.color.opacity(0.15))
-                                .frame(width: 24, height: 24)
+                                .frame(width: 22, height: 22)
 
                             Image(systemName: cache.iconName)
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.system(size: 10, weight: .bold))
                                 .foregroundColor(cache.color)
                         }
 
                         Text(cache.name)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 11, weight: .medium))
                             .foregroundColor(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
 
-                        Spacer()
+                        Spacer(minLength: 4)
 
                         Text(cache.formattedSize)
-                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .monospacedDigit()
                             .foregroundColor(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
@@ -427,13 +455,15 @@ struct LargeWidgetView: View {
             Spacer()
 
             // Footer Quick Actions
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 Link(destination: URL(string: "fcleaner://scan")!) {
                     HStack(spacing: 4) {
                         Image(systemName: "bolt.fill")
-                        Text("Scan & Clean")
+                        Text("Clean")
                     }
                     .font(.system(size: 11, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
@@ -453,6 +483,8 @@ struct LargeWidgetView: View {
                         Text("Doctor")
                     }
                     .font(.system(size: 11, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
@@ -470,6 +502,8 @@ struct LargeWidgetView: View {
                         Text("Dashboard")
                     }
                     .font(.system(size: 11, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)

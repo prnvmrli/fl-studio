@@ -50,20 +50,23 @@ void main() {
       );
     });
 
-    test('syncScanEntries formats workspace entries without throwing', () async {
-      final entries = [
-        const ScanEntry(
-          path: '/Users/test/projects/my_app/build',
-          bytes: 1024 * 1024 * 300,
-          kind: ScanEntryKind.folder,
-        ),
-      ];
+    test(
+      'syncScanEntries formats workspace entries without throwing',
+      () async {
+        final entries = [
+          const ScanEntry(
+            path: '/Users/test/projects/my_app/build',
+            bytes: 1024 * 1024 * 300,
+            kind: ScanEntryKind.folder,
+          ),
+        ];
 
-      await expectLater(
-        WidgetSyncService.instance.syncScanEntries(entries),
-        completes,
-      );
-    });
+        await expectLater(
+          WidgetSyncService.instance.syncScanEntries(entries),
+          completes,
+        );
+      },
+    );
 
     test('syncAfterClean resets state without throwing', () async {
       await expectLater(

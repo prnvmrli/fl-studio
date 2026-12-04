@@ -74,7 +74,12 @@ class SettingsProvider extends ChangeNotifier {
     _save();
   }
 
-  void _updateConfig({bool? gradle, bool? xcode, bool? cocoapods, bool? trash}) {
+  void _updateConfig({
+    bool? gradle,
+    bool? xcode,
+    bool? cocoapods,
+    bool? trash,
+  }) {
     _cleanConfig = CleanConfig(
       gradle: gradle ?? _cleanConfig.gradle,
       xcode: xcode ?? _cleanConfig.xcode,

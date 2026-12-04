@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/settings_provider.dart';
@@ -12,135 +12,146 @@ class SettingsScreen extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     final theme = Theme.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: ListView(
-        children: [
-          Text('Settings', style: theme.textTheme.headlineLarge),
-          const SizedBox(height: 8),
-          Text(
-            'Configure cleanup behavior and app preferences.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 32),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 700;
 
-          // Cleanup config
-          Text('Cleanup Targets', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 16),
-          _SettingsCard(
+        return Padding(
+          padding: EdgeInsets.all(isNarrow ? 16 : 32),
+          child: ListView(
             children: [
-              _ToggleRow(
-                icon: Icons.build_rounded,
-                iconColor: AppTheme.androidGreen,
-                title: 'Gradle Cache',
-                subtitle: 'Android build cache (~/.gradle/caches)',
-                value: settings.cleanConfig.gradle,
-                onChanged: settings.setGradle,
+              Text('Settings', style: theme.textTheme.headlineLarge),
+              const SizedBox(height: 8),
+              Text(
+                'Configure cleanup behavior and app preferences.',
+                style: theme.textTheme.bodyMedium,
               ),
-              const Divider(color: AppTheme.borderDark, height: 1),
-              _ToggleRow(
-                icon: Icons.apple_rounded,
-                iconColor: AppTheme.appleGray,
-                title: 'Xcode DerivedData',
-                subtitle: 'iOS/macOS build artifacts',
-                value: settings.cleanConfig.xcode,
-                onChanged: settings.setXcode,
-              ),
-              const Divider(color: AppTheme.borderDark, height: 1),
-              _ToggleRow(
-                icon: Icons.apps_rounded,
-                iconColor: AppTheme.pubCachePurple,
-                title: 'CocoaPods Cache',
-                subtitle: 'iOS dependency cache',
-                value: settings.cleanConfig.cocoapods,
-                onChanged: settings.setCocoapods,
-              ),
-              const Divider(color: AppTheme.borderDark, height: 1),
-              _ToggleRow(
-                icon: Icons.delete_outline_rounded,
-                iconColor: AppTheme.dangerRed,
-                title: 'Trash / Recycle Bin',
-                subtitle: 'Include system trash in cleanup',
-                value: settings.cleanConfig.trash,
-                onChanged: settings.setTrash,
-              ),
-            ],
-          ),
+              const SizedBox(height: 32),
 
-          const SizedBox(height: 32),
-
-          // App preferences
-          Text('Appearance', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 16),
-          _SettingsCard(
-            children: [
-              _ToggleRow(
-                icon: Icons.dark_mode_rounded,
-                iconColor: AppTheme.accentCyan,
-                title: 'Dark Mode',
-                subtitle: 'Use dark color scheme',
-                value: settings.isDarkMode,
-                onChanged: settings.setDarkMode,
+              // Cleanup config
+              Text('Cleanup Targets', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 16),
+              _SettingsCard(
+                children: [
+                  _ToggleRow(
+                    icon: Icons.build_rounded,
+                    iconColor: AppTheme.androidGreen,
+                    title: 'Gradle Cache',
+                    subtitle: 'Android build cache (~/.gradle/caches)',
+                    value: settings.cleanConfig.gradle,
+                    onChanged: settings.setGradle,
+                  ),
+                  const Divider(color: AppTheme.borderDark, height: 1),
+                  _ToggleRow(
+                    icon: Icons.apple_rounded,
+                    iconColor: AppTheme.appleGray,
+                    title: 'Xcode DerivedData',
+                    subtitle: 'iOS/macOS build artifacts',
+                    value: settings.cleanConfig.xcode,
+                    onChanged: settings.setXcode,
+                  ),
+                  const Divider(color: AppTheme.borderDark, height: 1),
+                  _ToggleRow(
+                    icon: Icons.apps_rounded,
+                    iconColor: AppTheme.pubCachePurple,
+                    title: 'CocoaPods Cache',
+                    subtitle: 'iOS dependency cache',
+                    value: settings.cleanConfig.cocoapods,
+                    onChanged: settings.setCocoapods,
+                  ),
+                  const Divider(color: AppTheme.borderDark, height: 1),
+                  _ToggleRow(
+                    icon: Icons.delete_outline_rounded,
+                    iconColor: AppTheme.dangerRed,
+                    title: 'Trash / Recycle Bin',
+                    subtitle: 'Include system trash in cleanup',
+                    value: settings.cleanConfig.trash,
+                    onChanged: settings.setTrash,
+                  ),
+                ],
               ),
-            ],
-          ),
 
-          const SizedBox(height: 32),
+              const SizedBox(height: 32),
 
-          // History
-          Text('Cleanup History', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 16),
-          _SettingsCard(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.history_rounded,
-                      color: AppTheme.textSecondary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${settings.history.length} cleanup sessions recorded',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppTheme.textPrimary,
+              // App preferences
+              Text('Appearance', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 16),
+              _SettingsCard(
+                children: [
+                  _ToggleRow(
+                    icon: Icons.dark_mode_rounded,
+                    iconColor: AppTheme.accentCyan,
+                    title: 'Dark Mode',
+                    subtitle: 'Use dark color scheme',
+                    value: settings.isDarkMode,
+                    onChanged: settings.setDarkMode,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 32),
+
+              // History
+              Text('Cleanup History', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 16),
+              _SettingsCard(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.history_rounded,
+                          color: AppTheme.textSecondary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${settings.history.length} cleanup sessions recorded',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppTheme.textPrimary,
+                                ),
+                                softWrap: true,
+                              ),
+                              if (settings.history.isNotEmpty)
+                                Text(
+                                  'Total reclaimed: ${_formatTotalBytes(settings.totalBytesReclaimed)}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                  softWrap: true,
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (settings.history.isNotEmpty) ...[
+                          const SizedBox(width: 12),
+                          TextButton(
+                            onPressed: () => _confirmClearHistory(context),
+                            child: const Text(
+                              'Clear',
+                              style: TextStyle(color: AppTheme.dangerRed),
                             ),
                           ),
-                          if (settings.history.isNotEmpty)
-                            Text(
-                              'Total reclaimed: ${_formatTotalBytes(settings.totalBytesReclaimed)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textSecondary,
-                              ),
-                            ),
                         ],
-                      ),
+                      ],
                     ),
-                    if (settings.history.isNotEmpty)
-                      TextButton(
-                        onPressed: () => _confirmClearHistory(context),
-                        child: const Text(
-                          'Clear',
-                          style: TextStyle(color: AppTheme.dangerRed),
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 48),
             ],
           ),
-          const SizedBox(height: 48),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -246,6 +257,7 @@ class _ToggleRow extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     color: AppTheme.textPrimary,
                   ),
+                  softWrap: true,
                 ),
                 Text(
                   subtitle,
@@ -253,6 +265,7 @@ class _ToggleRow extends StatelessWidget {
                     fontSize: 12,
                     color: AppTheme.textSecondary,
                   ),
+                  softWrap: true,
                 ),
               ],
             ),
