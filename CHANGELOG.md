@@ -15,6 +15,27 @@ Packages with breaking changes:
 
 Packages with other changes:
 
+ - [`anig` - `v0.1.1`](#anig---v011)
+
+---
+
+#### `anig` - `v0.1.1`
+
+ - **FEAT**(anig): polish CLI output, add --version and first-run hint. ([2cb9e410](https://github.com/prnvmrli/fl-studio/commit/2cb9e410123e52735fc0f62b418eb5e2486b722f))
+
+
+## 2026-12-04
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
  - [`anig` - `v0.1.0`](#anig---v010)
 
 ---
