@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true # vendor/fclean is in the pub workspace
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -51,6 +53,8 @@ jobs:
         agp: ['9.0.1', '9.3.1', '9.5.3']
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true # vendor/fclean is in the pub workspace
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

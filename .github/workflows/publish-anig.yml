@@ -27,6 +27,8 @@ jobs:
       id-token: write # pub.dev verifies this OIDC token; no stored secret
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true # vendor/fclean is in the pub workspace
       # Sets up the pub.dev OIDC token. Flutter's bundled dart uses it too.
       - uses: dart-lang/setup-dart@v1
       - name: Read pinned Flutter version
