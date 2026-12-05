@@ -39,6 +39,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          submodules: true # fcleaner depends on vendor/fclean
 
       - name: Install Linux build dependencies
         if: matrix.os == 'ubuntu-latest'
