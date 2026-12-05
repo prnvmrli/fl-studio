@@ -1,0 +1,76 @@
+name: anig
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths: ['packages/anig/**', '.github/workflows/anig.yml']
+  pull_request:
+    paths: ['packages/anig/**', '.github/workflows/anig.yml']
+  workflow_dispatch:
+  # publish-anig.yml runs these checks before every release.
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Get dependencies
+        working-directory: packages/anig/example
+        run: flutter pub get
+      - name: Analyze
+        working-directory: packages/anig
+        run: dart analyze --fatal-infos
+      - name: Check formatting
+        working-directory: packages/anig
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Unit tests
+        working-directory: packages/anig
+        run: dart test
+      - name: Example icons are up to date
+        working-directory: packages/anig/example
+        run: dart run anig --check
+
+  # Release build of the example on each Flutter channel and AGP version, then
+  # prove the shrinker kept ic_notification at all 5 densities.
+  release-build:
+    name: release (Flutter ${{ matrix.channel }}, AGP ${{ matrix.agp }})
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.channel == 'beta' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, beta]
+        agp: ['9.0.1', '9.3.1', '9.5.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.channel }}
+          cache: true
+      - name: Pin AGP ${{ matrix.agp }}
+        working-directory: packages/anig/example/android
+        run: |
+          sed -i -E 's/(com.android.application") version "[0-9.]+/\1 version "${{ matrix.agp }}/' settings.gradle.kts
+          grep 'com.android.application' settings.gradle.kts
+      - name: Build release APK
+        working-directory: packages/anig/example
+        run: flutter build apk --release
+      - name: ic_notification survived resource shrinking
+        working-directory: packages/anig/example
+        run: |
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          "$aapt2" dump resources build/app/outputs/flutter-apk/app-release.apk \
+            | grep -A6 'drawable/ic_notification$' | tee resources.txt
+          test "$(grep -c 'type=PNG' resources.txt)" -eq 5

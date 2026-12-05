@@ -1,0 +1,44 @@
+# Publishes anig to pub.dev when a release tag is pushed.
+#
+# Release flow: `melos version`, then `git push --follow-tags`. melos creates
+# the anig-v<version> tag; this workflow runs the full anig checks on it and
+# publishes only if they pass. Don't run `melos publish` for anig.
+#
+# pub.dev side (one-time): anig → Admin → Automated publishing → enable
+# GitHub Actions, repository prnvmrli/fl-studio, tag pattern anig-v{{version}}.
+name: publish anig
+
+on:
+  push:
+    tags: ['anig-v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/anig.yml
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # pub.dev verifies this OIDC token; no stored secret
+    steps:
+      - uses: actions/checkout@v4
+      # Sets up the pub.dev OIDC token. Flutter's bundled dart uses it too.
+      - uses: dart-lang/setup-dart@v1
+      - name: Read pinned Flutter version
+        id: fvm
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          cache: true
+      - name: Get dependencies
+        working-directory: packages/anig
+        run: flutter pub get
+      - name: Publish
+        working-directory: packages/anig
+        run: dart pub publish --force
