@@ -88,6 +88,54 @@ void main() {
       );
     });
 
+    test('--check exits 1 before generating, 0 after, and never writes', () {
+      final mdpi = File(
+        '${project.path}/android/app/src/main/res/drawable-mdpi/ic_notification.png',
+      );
+      final err = StringBuffer();
+      expect(runCli(['--check'], projectDir: project, err: err), 1);
+      expect(err.toString(), contains('out of date'));
+      expect(mdpi.existsSync(), isFalse);
+
+      runCli([], projectDir: project);
+      final out = StringBuffer();
+      expect(runCli(['--check'], projectDir: project, out: out), 0);
+      expect(out.toString(), contains('6 files up to date'));
+    });
+
+    test('--dry-run reports changes without writing', () {
+      final out = StringBuffer();
+      expect(runCli(['--dry-run'], projectDir: project, out: out), 0);
+      expect(out.toString(), contains('dry run, nothing written'));
+      expect(out.toString(), contains('6 files: 6 written'));
+      expect(
+        Directory(
+          '${project.path}/android/app/src/main/res',
+        ).listSync(recursive: true),
+        isEmpty,
+      );
+    });
+
+    test('--validate checks config and image only', () {
+      final out = StringBuffer();
+      expect(runCli(['--validate'], projectDir: project, out: out), 0);
+      expect(out.toString(), contains('are valid'));
+      File('${project.path}/assets/logo.png').writeAsStringSync('not a png');
+      expect(runCli(['--validate'], projectDir: project), 65);
+    });
+
+    test('--verbose prints resolved config and byte sizes', () {
+      final out = StringBuffer();
+      expect(runCli(['--verbose'], projectDir: project, out: out), 0);
+      expect(out.toString(), contains('100×100 px'));
+      expect(out.toString(), contains('include_ldpi      false'));
+      expect(out.toString(), matches(RegExp(r'96×96\s+\d+ B')));
+    });
+
+    test('two modes at once is exit 64', () {
+      expect(runCli(['--check', '--dry-run'], projectDir: project), 64);
+    });
+
     test('returns 78 when pubspec.yaml has no anig: block', () {
       File('${project.path}/pubspec.yaml').writeAsStringSync('name: demo\n');
       expect(runCli([], projectDir: project), 78);

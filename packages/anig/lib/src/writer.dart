@@ -11,6 +11,7 @@ enum WriteStatus { written, updated, unchanged }
   IconSet icons, {
   required Directory resDir,
   required String iconName,
+  bool dryRun = false,
 }) {
   final iconStatuses = <Density, WriteStatus>{};
   for (final entry in icons.pngs.entries) {
@@ -18,7 +19,7 @@ enum WriteStatus { written, updated, unchanged }
     final png = entry.value;
 
     final file = File('${resDir.path}/${density.directory}/$iconName.png');
-    final WriteStatus status = _writeIfChanged(file, png);
+    final WriteStatus status = _writeIfChanged(file, png, dryRun);
     iconStatuses[density] = status;
   }
 
@@ -32,13 +33,16 @@ enum WriteStatus { written, updated, unchanged }
   final keepFileStatus = _writeIfChanged(
     File('${resDir.path}/raw/keep_anig.xml'),
     utf8.encode(xml),
+    dryRun,
   );
 
   return (icons: iconStatuses, keepFile: keepFileStatus);
 }
 
-WriteStatus _writeIfChanged(File file, Uint8List bytes) {
+/// Returns what writing [bytes] to [file] would do; writes only if not [dryRun].
+WriteStatus _writeIfChanged(File file, Uint8List bytes, bool dryRun) {
   if (!file.existsSync()) {
+    if (dryRun) return WriteStatus.written;
     file.parent.createSync(recursive: true);
     File('${file.path}.tmp')
       ..writeAsBytesSync(bytes)
@@ -49,6 +53,7 @@ WriteStatus _writeIfChanged(File file, Uint8List bytes) {
   if (_sameBytes(existing, bytes)) {
     return WriteStatus.unchanged;
   }
+  if (dryRun) return WriteStatus.updated;
   File('${file.path}.tmp')
     ..writeAsBytesSync(bytes)
     ..renameSync(file.path);
