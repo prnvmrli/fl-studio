@@ -30,5 +30,3 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Personal learning workspace (skills-for-learning course)
-learning/

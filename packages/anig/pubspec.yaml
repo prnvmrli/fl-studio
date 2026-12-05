@@ -1,8 +1,14 @@
 name: anig
-description: Generate white, alpha-preserving Android notification small-icon PNGs for every screen density from a single transparent PNG.
+description: Turn one transparent PNG into Android notification icons that render correctly at every density and survive release-build resource shrinking.
 version: 0.1.1
 repository: https://github.com/prnvmrli/fl-studio/tree/main/packages/anig
 issue_tracker: https://github.com/prnvmrli/fl-studio/issues
+topics:
+  - android
+  - notifications
+  - icon-generator
+  - flutter
+  - dart
 
 environment:
   sdk: ^3.12.0

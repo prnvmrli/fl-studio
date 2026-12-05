@@ -58,11 +58,12 @@ class DemoPage extends StatelessWidget {
             OutlinedButton(
               onPressed: () => _notify(
                 id: 2,
-                title: 'raw logo',
-                icon:
-                    '@mipmap/ic_launcher', // full-colour, opaque launcher icon
+                title: 'opaque logo',
+                // The source logo flattened onto white: no transparency, so
+                // Android draws a solid square. This is what anig warns about.
+                icon: 'ic_opaque_logo',
               ),
-              child: const Text('raw logo'),
+              child: const Text('opaque logo'),
             ),
           ],
         ),

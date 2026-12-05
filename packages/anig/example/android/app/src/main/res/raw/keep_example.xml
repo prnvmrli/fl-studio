@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Example only: keeps the deliberately bad, opaque icon used by the
+     "opaque logo" button. anig's own keep file is keep_anig.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_opaque_logo" />
