@@ -1,6 +1,6 @@
 name: anig
 description: Turn one transparent PNG into Android notification icons that render correctly at every density and survive release-build resource shrinking.
-version: 0.1.1
+version: 0.1.2
 repository: https://github.com/prnvmrli/fl-studio/tree/main/packages/anig
 issue_tracker: https://github.com/prnvmrli/fl-studio/issues
 topics:

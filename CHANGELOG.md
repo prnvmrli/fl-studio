@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-05
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`anig` - `v0.1.2`](#anig---v012)
+
+---
+
+#### `anig` - `v0.1.2`
+
+ - **FIX**(anig): remove stray indentation from generated keep_anig.xml. ([f7fd5855](https://github.com/prnvmrli/fl-studio/commit/f7fd5855c3777cf5f5334326e05ca1983f020ae0))
+ - **FEAT**(anig): add --check, --dry-run, --validate and --verbose flags. ([f0e9082d](https://github.com/prnvmrli/fl-studio/commit/f0e9082de6b06ba31386f7b815254ed0015388bc))
+ - **DOCS**(anig): expand README and example guide, add visuals and pub.dev topics. ([97f020bf](https://github.com/prnvmrli/fl-studio/commit/97f020bfb004995cd553ddfaf1b60e51a39d0e79))
+
+
 ## 2026-12-04
 
 ### Changes
