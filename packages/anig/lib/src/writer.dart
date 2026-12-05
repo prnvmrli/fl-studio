@@ -22,9 +22,12 @@ enum WriteStatus { written, updated, unchanged }
     iconStatuses[density] = status;
   }
 
-  final xml = '''<?xml version="1.0" encoding="utf-8"?>
-    <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/$iconName" />''';
+  final xml =
+      '''
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/$iconName" />
+''';
 
   final keepFileStatus = _writeIfChanged(
     File('${resDir.path}/raw/keep_anig.xml'),

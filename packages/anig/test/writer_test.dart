@@ -77,7 +77,10 @@ void main() {
       expect(File('${res.path}/raw/keep_anig.xml').existsSync(), isTrue);
       expect(
         File('${res.path}/raw/keep_anig.xml').readAsStringSync(),
-        contains('tools:keep="@drawable/test_icon"'),
+        allOf(
+          startsWith('<?xml version="1.0" encoding="utf-8"?>\n<resources '),
+          contains('tools:keep="@drawable/test_icon"'),
+        ),
       );
     });
 
